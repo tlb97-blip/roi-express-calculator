@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор ROI экспрессов — бесплатный онлайн-инструмент</title>
+    <meta name="description" content="Бесплатный калькулятор ROI по экспресс-ставкам. Добавляйте ставки вручную или загружайте скриншоты — OCR распознает данные автоматически. Считайте реальную доходность.">
+    <meta name="keywords" content="калькулятор ROI, экспрессы, ставки на спорт, ROI ставок, калькулятор экспрессов, спортивные ставки">
+    <meta name="theme-color" content="#0f172a">
+    <meta property="og:title" content="Калькулятор ROI экспрессов">
+    <meta property="og:description" content="Считайте реальную доходность экспресс-ставок. Поддержка скриншотов и OCR.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: #141c2e;
+            --border: #243044;
+            --text: #e8eef8;
+            --muted: #8b9bb4;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #eab308;
+            --radius: 14px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.55;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(20, 28, 46, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            text-decoration: none;
+            color: var(--text);
+        }
+        .logo span { font-size: 1.4rem; }
+        .header-badge {
+            font-size: 0.75rem;
+            background: rgba(59,130,246,0.15);
+            color: #93c5fd;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(59,130,246,0.3);
+        }
+        /* Main */
+        main {
+            flex: 1;
+            max-width: 980px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 28px 20px 40px;
+        }
+        .hero {
+            margin-bottom: 28px;
+        }
+        .hero h1 {
+            font-size: 1.85rem;
+            margin-bottom: 8px;
+            background: linear-gradient(105deg, #60a5fa 0%, #a78bfa 55%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 1rem;
+            max-width: 560px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 700px) {
+            .form-row { grid-template-columns: 1fr 1fr; }
+            .form-row .full { grid-column: 1 / -1; }
+            .hero h1 { font-size: 1.5rem; }
+        }
+        label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            background: #0b1220;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.15s;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.15s;
+        }
+        .btn-primary { background: var(--accent); color: white; padding: 11px 20px; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-danger {
+            background: transparent; color: var(--red);
+            border: 1px solid rgba(239,68,68,0.5); padding: 7px 11px; font-size: 0.82rem;
+        }
+        .btn-danger:hover { background: rgba(239,68,68,0.12); }
+        .btn-secondary {
+            background: transparent; color: var(--muted);
+            border: 1px solid var(--border); padding: 8px 14px;
+        }
+        .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+        .btn-success { background: var(--green); color: #052e16; padding: 11px 18px; }
+        .btn-success:hover { background: #16a34a; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+        .tab {
+            padding: 9px 18px;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .tab.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Upload */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #0b1220;
+            margin-bottom: 16px;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(59,130,246,0.07);
+        }
+        .upload-zone input { display: none; }
+        .upload-icon { font-size: 2.4rem; margin-bottom: 10px; }
+        .upload-text { color: var(--muted); font-size: 0.95rem; }
+        .upload-hint { color: var(--muted); font-size: 0.8rem; margin-top: 6px; opacity: 0.85; }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #0b1220;
+        }
+        .preview-item img {
+            width: 100%; height: 110px; object-fit: cover; display: block;
+        }
+        .preview-item .remove {
+            position: absolute; top: 5px; right: 5px;
+            background: rgba(0,0,0,0.75); color: white;
+            border: none; width: 24px; height: 24px;
+            border-radius: 50%; font-size: 14px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .preview-item .status {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: rgba(0,0,0,0.78); font-size: 0.7rem;
+            padding: 3px 6px; text-align: center;
+        }
+
+        .ocr-result {
+            background: #0b1220;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 12px;
+            display: none;
+            border: 1px solid var(--border);
+        }
+        .ocr-result.visible { display: block; }
+        .ocr-raw {
+            font-family: ui-monospace, 'SF Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+            max-height: 110px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            background: #080e1a;
+        }
+        .suggested {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        @media (max-width: 600px) {
+            .suggested { grid-template-columns: 1fr 1fr; }
+        }
+
+        .progress-bar {
+            height: 5px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+            display: none;
+        }
+        .progress-bar.visible { display: block; }
+        .progress-fill {
+            height: 100%; background: var(--accent);
+            width: 0%; transition: width 0.2s;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+        .win { color: var(--green); }
+        .loss { color: var(--red); }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .stat {
+            background: #0b1220;
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .stat .value { font-size: 1.3rem; font-weight: 700; }
+        .roi-positive { color: var(--green); }
+        .roi-negative { color: var(--red); }
+        .roi-zero { color: var(--yellow); }
+
+        .formula {
+            background: #0b1220;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-family: ui-monospace, 'SF Mono', monospace;
+            font-size: 0.88rem;
+            color: #a5b4fc;
+            margin-top: 14px;
+            border: 1px solid var(--border);
+        }
+        .empty { text-align: center; color: var(--muted); padding: 36px 20px; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+        .note {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 12px;
+            line-height: 1.45;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+        footer a { color: #93c5fd; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        .info-box {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.25);
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 0.88rem;
+            color: #bfdbfe;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="#" class="logo">
+                <span>📊</span>
+                ROI Экспрессов
+            </a>
+            <div class="header-badge">Бесплатно · Без регистрации</div>
+        </div>
+    </header>
+
+    <main>
+        <div class="hero">
+            <h1>Калькулятор ROI экспрессов</h1>
+            <p>Считайте реальную доходность экспресс-ставок. Добавляйте вручную или загружайте скриншоты — OCR распознает данные автоматически.</p>
+        </div>
+
+        <div class="info-box">
+            <strong>Формула:</strong> ROI = (Чистая прибыль / Сумма всех ставок) × 100%. 
+            Чистая прибыль = Выплаты по выигравшим экспрессам − Общий оборот.
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="manual" onclick="switchTab('manual')">✏️ Вручную</button>
+            <button class="tab" data-tab="ocr" onclick="switchTab('ocr')">📷 С фото / скриншота</button>
+        </div>
+
+        <!-- Manual tab -->
+        <div class="card tab-content active" id="tab-manual">
+            <h2>Добавить экспресс вручную</h2>
+            <div class="form-row">
+                <div>
+                    <label>Сумма ставки (₽)</label>
+                    <input type="number" id="stake" placeholder="1000" min="1" step="any">
+                </div>
+                <div>
+                    <label>Итоговый коэффициент</label>
+                    <input type="number" id="odds" placeholder="3.50" min="1.01" step="0.01">
+                </div>
+                <div>
+                    <label>Результат</label>
+                    <select id="result">
+                        <option value="win">Выиграл</option>
+                        <option value="loss">Проиграл</option>
+                    </select>
+                </div>
+                <div class="full">
+                    <button class="btn-primary" onclick="addBet()">+ Добавить</button>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn-secondary" onclick="loadExample()">Загрузить пример</button>
+                <button class="btn-secondary" onclick="clearAll()">Очистить всё</button>
+            </div>
+        </div>
+
+        <!-- OCR tab -->
+        <div class="card tab-content" id="tab-ocr">
+            <h2>Распознать экспресс со скриншота</h2>
+
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">Нажмите или перетащите скриншоты сюда</div>
+                <div class="upload-hint">JPG, PNG, WEBP · Можно несколько файлов · Всё обрабатывается локально в браузере</div>
+                <input type="file" id="fileInput" accept="image/*" multiple>
+            </div>
+
+            <div class="preview-grid" id="previewGrid"></div>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div id="ocrStatus" style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;"></div>
+
+            <div class="ocr-result" id="ocrResult">
+                <div style="font-size:0.85rem;color:var(--muted);margin-bottom:6px;">Распознанный текст:</div>
+                <div class="ocr-raw" id="ocrRaw"></div>
+
+                <div style="font-size:0.9rem;margin-bottom:10px;color:#f1f5f9;">Проверьте и подтвердите данные:</div>
+                <div class="suggested">
+                    <div>
+                        <label>Сумма ставки (₽)</label>
+                        <input type="number" id="ocrStake" min="1" step="any">
+                    </div>
+                    <div>
+                        <label>Коэффициент</label>
+                        <input type="number" id="ocrOdds" min="1.01" step="0.01">
+                    </div>
+                    <div>
+                        <label>Результат</label>
+                        <select id="ocrResultSelect">
+                            <option value="win">Выиграл</option>
+                            <option value="loss">Проиграл</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn-success" onclick="addFromOcr()">Добавить в список</button>
+                    </div>
+                </div>
+                <p class="note">
+                    OCR лучше работает на чётких скриншотах. Если данные распознались неточно — поправьте вручную и нажмите «Добавить».
+                </p>
+            </div>
+        </div>
+
+        <!-- Bets list -->
+        <div class="card">
+            <h2>📋 Список экспрессов</h2>
+            <div id="bets-container">
+                <div class="empty">Пока нет ставок. Добавьте экспрессы вручную или через фото.</div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+            <h2>📈 Результаты</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="label">Всего ставок</div>
+                    <div class="value" id="total-bets">0</div>
+                </div>
+                <div class="stat">
+                    <div class="label">Общий оборот</div>
+                    <div class="value" id="total-stake">0 ₽</div>
+                </div>
+                <div class="stat">
+                    <div class="label">Сумма выплат</div>
+                    <div class="value" id="total-payout">0 ₽</div>
+                </div>
+                <div class="stat">
+                    <div class="label">Чистая прибыль</div>
+                    <div class="value" id="net-profit">0 ₽</div>
+                </div>
+                <div class="stat">
+                    <div class="label">ROI</div>
+                    <div class="value" id="roi">0%</div>
+                </div>
+                <div class="stat">
+                    <div class="label">Проходимость</div>
+                    <div class="value" id="hit-rate">0%</div>
+                </div>
+            </div>
+            <div class="formula" id="formula">
+                ROI = (Чистая прибыль / Сумма всех ставок) × 100%
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Калькулятор ROI экспрессов · Работает полностью в браузере · Данные никуда не отправляются<br>
+        <span style="opacity:0.7;margin-top:6px;display:inline-block;">Сделано для удобного подсчёта реальной доходности ставок</span>
+    </footer>
+
+    <script>
+        let bets = [];
+        let currentOcrText = '';
+
+        function switchTab(name) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`.tab[data-tab="${name}"]`).classList.add('active');
+            document.getElementById('tab-' + name).classList.add('active');
+        }
+
+        function formatMoney(n) {
+            return new Intl.NumberFormat('ru-RU', {
+                style: 'currency', currency: 'RUB', maximumFractionDigits: 0
+            }).format(n);
+        }
+        function formatPercent(n) {
+            const sign = n > 0 ? '+' : '';
+            return sign + n.toFixed(2) + '%';
+        }
+
+        function addBetFromValues(stake, odds, result) {
+            if (!stake || stake <= 0) { alert('Введите корректную сумму ставки'); return false; }
+            if (!odds || odds < 1.01) { alert('Введите корректный коэффициент'); return false; }
+
+            bets.push({
+                id: Date.now() + Math.random(),
+                stake, odds, result,
+                payout: result === 'win' ? stake * odds : 0
+            });
+            // Save to localStorage
+            try { localStorage.setItem('roi_express_bets', JSON.stringify(bets)); } catch(e) {}
+            render();
+            return true;
+        }
+
+        function addBet() {
+            const stake = parseFloat(document.getElementById('stake').value);
+            const odds = parseFloat(document.getElementById('odds').value);
+            const result = document.getElementById('result').value;
+            if (addBetFromValues(stake, odds, result)) {
+                document.getElementById('stake').value = '';
+                document.getElementById('odds').value = '';
+                document.getElementById('result').value = 'win';
+            }
+        }
+
+        function addFromOcr() {
+            const stake = parseFloat(document.getElementById('ocrStake').value);
+            const odds = parseFloat(document.getElementById('ocrOdds').value);
+            const result = document.getElementById('ocrResultSelect').value;
+            if (addBetFromValues(stake, odds, result)) {
+                document.getElementById('ocrResult').classList.remove('visible');
+                document.getElementById('ocrStatus').textContent = '✓ Экспресс добавлен в список';
+            }
+        }
+
+        function removeBet(id) {
+            bets = bets.filter(b => b.id !== id);
+            try { localStorage.setItem('roi_express_bets', JSON.stringify(bets)); } catch(e) {}
+            render();
+        }
+
+        function clearAll() {
+            if (bets.length && !confirm('Удалить все ставки?')) return;
+            bets = [];
+            try { localStorage.removeItem('roi_express_bets'); } catch(e) {}
+            render();
+        }
+
+        function loadExample() {
+            bets = [
+                { id: 1, stake: 1000, odds: 3.5, result: 'win', payout: 3500 },
+                { id: 2, stake: 1000, odds: 2.8, result: 'loss', payout: 0 }
+            ];
+            try { localStorage.setItem('roi_express_bets', JSON.stringify(bets)); } catch(e) {}
+            render();
+        }
+
+        function parseBettingText(text) {
+            const clean = text.replace(/\s+/g, ' ').replace(/,/g, '.').toUpperCase();
+            const numbers = [];
+            const numMatches = clean.match(/\d+(?:\.\d+)?/g) || [];
+            numMatches.forEach(n => {
+                const val = parseFloat(n);
+                if (!isNaN(val) && val > 0) numbers.push(val);
+            });
+
+            let stake = null;
+            let odds = null;
+            let result = 'loss';
+
+            if (/ВЫИГР|ВЫИГРЫШ|ПОБЕД|ВЫИГРАЛ|ВЫПЛАТ|УСПЕХ|УСПЕШН/i.test(text)) result = 'win';
+            if (/ПРОИГР|ПРОИГРАЛ|НЕ ЗАШЕЛ|НЕ ЗАШЁЛ/i.test(text)) result = 'loss';
+
+            const possibleOdds = numbers.filter(n => n >= 1.01 && n <= 100 && (n % 1 !== 0 || n < 10));
+            const possibleStakes = numbers.filter(n => n >= 10 && n <= 1000000 && n % 1 === 0);
+
+            if (possibleOdds.length) odds = possibleOdds.sort((a, b) => b - a)[0];
+
+            const stakePatterns = [
+                /(?:СУММА|СТАВКА|СТАВКУ|РАЗМЕР|СУММУ)[^\d]{0,15}(\d+(?:[.,]\d+)?)/i,
+                /(\d+(?:[.,]\d+)?)[^\d]{0,10}(?:₽|РУБ|RUB|Р\b)/i,
+                /(?:₽|РУБ|RUB)[^\d]{0,5}(\d+(?:[.,]\d+)?)/i
+            ];
+            for (const re of stakePatterns) {
+                const m = text.match(re);
+                if (m) { stake = parseFloat(m[1].replace(',', '.')); break; }
+            }
+            if (!stake && possibleStakes.length) stake = possibleStakes.sort((a, b) => b - a)[0];
+
+            if (stake && !odds) {
+                const possiblePayouts = numbers.filter(n => n > stake * 1.01);
+                if (possiblePayouts.length) {
+                    const payout = possiblePayouts.sort((a, b) => b - a)[0];
+                    odds = Math.round((payout / stake) * 100) / 100;
+                }
+            }
+            return { stake, odds, result };
+        }
+
+        const fileInput = document.getElementById('fileInput');
+        const uploadZone = document.getElementById('uploadZone');
+        const previewGrid = document.getElementById('previewGrid');
+
+        ['dragenter', 'dragover'].forEach(ev => {
+            uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+            uploadZone.addEventListener(ev, e => { e.preventDefault(); uploadZone.classList.remove('dragover'); });
+        });
+        uploadZone.addEventListener('drop', e => {
+            const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+            if (files.length) processFiles(files);
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                processFiles([...fileInput.files]);
+                fileInput.value = '';
+            }
+        });
+
+        async function processFiles(files) {
+            previewGrid.innerHTML = '';
+            document.getElementById('ocrResult').classList.remove('visible');
+            document.getElementById('progressBar').classList.add('visible');
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('ocrStatus').textContent = 'Загрузка и распознавание...';
+
+            let allText = '';
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const url = URL.createObjectURL(file);
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                item.innerHTML = `
+                    <img src="${url}" alt="screenshot">
+                    <button class="remove" onclick="this.parentElement.remove()">×</button>
+                    <div class="status" id="status-${i}">Распознаю...</div>`;
+                previewGrid.appendChild(item);
+
+                try {
+                    const result = await Tesseract.recognize(file, 'rus+eng', {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                const pct = Math.round(m.progress * 100);
+                                document.getElementById('progressFill').style.width =
+                                    `${((i + m.progress) / files.length) * 100}%`;
+                                document.getElementById(`status-${i}`).textContent = `${pct}%`;
+                            }
+                        }
+                    });
+                    allText += (allText ? '\n\n---\n\n' : '') + result.data.text;
+                    document.getElementById(`status-${i}`).textContent = 'Готово';
+                    document.getElementById(`status-${i}`).style.color = '#22c55e';
+                } catch (err) {
+                    console.error(err);
+                    document.getElementById(`status-${i}`).textContent = 'Ошибка';
+                    document.getElementById(`status-${i}`).style.color = '#ef4444';
+                }
+            }
+
+            document.getElementById('progressBar').classList.remove('visible');
+            document.getElementById('ocrStatus').textContent = 'Распознавание завершено. Проверьте данные ниже.';
+            currentOcrText = allText;
+            document.getElementById('ocrRaw').textContent = allText || '(текст не распознан)';
+
+            const parsed = parseBettingText(allText);
+            document.getElementById('ocrStake').value = parsed.stake || '';
+            document.getElementById('ocrOdds').value = parsed.odds || '';
+            document.getElementById('ocrResultSelect').value = parsed.result;
+            document.getElementById('ocrResult').classList.add('visible');
+        }
+
+        function render() {
+            const container = document.getElementById('bets-container');
+            if (bets.length === 0) {
+                container.innerHTML = '<div class="empty">Пока нет ставок. Добавьте экспрессы вручную или через фото.</div>';
+            } else {
+                let html = `<table><thead><tr>
+                    <th>#</th><th>Ставка</th><th>Коэф.</th><th>Результат</th><th>Выплата</th><th>Прибыль</th><th></th>
+                </tr></thead><tbody>`;
+                bets.forEach((b, i) => {
+                    const profit = b.payout - b.stake;
+                    const profitClass = profit > 0 ? 'win' : (profit < 0 ? 'loss' : '');
+                    html += `<tr>
+                        <td>${i + 1}</td>
+                        <td>${formatMoney(b.stake)}</td>
+                        <td>${b.odds.toFixed(2)}</td>
+                        <td class="${b.result === 'win' ? 'win' : 'loss'}">${b.result === 'win' ? 'Выиграл' : 'Проиграл'}</td>
+                        <td>${formatMoney(b.payout)}</td>
+                        <td class="${profitClass}">${profit >= 0 ? '+' : ''}${formatMoney(profit)}</td>
+                        <td><button class="btn-danger" onclick="removeBet(${b.id})">✕</button></td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+
+            const totalBets = bets.length;
+            const totalStake = bets.reduce((s, b) => s + b.stake, 0);
+            const totalPayout = bets.reduce((s, b) => s + b.payout, 0);
+            const netProfit = totalPayout - totalStake;
+            const roi = totalStake > 0 ? (netProfit / totalStake) * 100 : 0;
+            const wins = bets.filter(b => b.result === 'win').length;
+            const hitRate = totalBets > 0 ? (wins / totalBets) * 100 : 0;
+
+            document.getElementById('total-bets').textContent = totalBets;
+            document.getElementById('total-stake').textContent = formatMoney(totalStake);
+            document.getElementById('total-payout').textContent = formatMoney(totalPayout);
+
+            const profitEl = document.getElementById('net-profit');
+            profitEl.textContent = (netProfit >= 0 ? '+' : '') + formatMoney(netProfit);
+            profitEl.className = 'value ' + (netProfit > 0 ? 'roi-positive' : netProfit < 0 ? 'roi-negative' : 'roi-zero');
+
+            const roiEl = document.getElementById('roi');
+            roiEl.textContent = formatPercent(roi);
+            roiEl.className = 'value ' + (roi > 0 ? 'roi-positive' : roi < 0 ? 'roi-negative' : 'roi-zero');
+
+            document.getElementById('hit-rate').textContent = hitRate.toFixed(1) + '%';
+
+            if (totalStake > 0) {
+                document.getElementById('formula').innerHTML =
+                    `ROI = (${formatMoney(netProfit)} / ${formatMoney(totalStake)}) × 100% = <strong>${formatPercent(roi)}</strong>`;
+            } else {
+                document.getElementById('formula').textContent =
+                    'ROI = (Чистая прибыль / Сумма всех ставок) × 100%';
+            }
+        }
+
+        // Load saved bets
+        try {
+            const saved = localStorage.getItem('roi_express_bets');
+            if (saved) {
+                bets = JSON.parse(saved);
+                render();
+            }
+        } catch(e) {}
+
+        document.getElementById('stake').addEventListener('keydown', e => { if (e.key === 'Enter') addBet(); });
+        document.getElementById('odds').addEventListener('keydown', e => { if (e.key === 'Enter') addBet(); });
+    </script>
+</body>
+</html>
