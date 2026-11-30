@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
-    <meta name="description" content="Калькулятор ROI экспресс-ставок: ручное добавление, голосовой ввод и распознавание скриншотов.">
+    <meta name="description" content="Калькулятор ROI экспресс-ставок: ручное добавление и распознавание скриншотов.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ROI экспрессов">
@@ -99,7 +99,7 @@
         <p class="subtitle">Добавляйте ставки вручную, голосом или загружайте скриншоты — OCR распознает данные автоматически</p>
         <div class="tabs" role="tablist">
             <button class="tab active" data-tab="manual" onclick="switchTab('manual')">Вручную</button>
-            <button class="tab" data-tab="ocr" onclick="switchTab('ocr')">С фото / скриншота</button>
+            <button class="tab" data-tab="ocr" onclick="switchTab('ocr')">С фот�� / скриншота</button>
         </div>
         <div class="card tab-content active" id="tab-manual">
             <h2>Добавить экспресс вручную или голосом</h2>
@@ -138,7 +138,7 @@
                 <p class="note">OCR работает лучше на чётких скриншотах с хорошим контрастом. Если данные распознались неверно, исправьте их перед добавлением.</p>
             </div>
         </div>
-        <div class="card"><h2>Список экспрессов</h2><div id="bets-container"><div class="empty">Пока нет ставок. Добавьте экспрессы вручную или через фото.</div></div></div>
+        <div class="card"><h2>Список экспрессов</h2><div id="bets-container"><div class="empty">Пока нет ставок. Добавьте экспрессы вручную, голосом или через фото.</div></div></div>
         <div class="card">
             <h2>Результаты</h2>
             <div class="stats" id="stats">
@@ -153,83 +153,62 @@
         </div>
     </div>
     <script>
-        const STORAGE_KEY = 'roi-express-calculator-bets-v1';
-        let bets = [];
-        try {
-            const savedBets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            if (Array.isArray(savedBets)) bets = savedBets.filter(b => b && Number.isFinite(b.stake) && Number.isFinite(b.odds) && Number.isFinite(b.payout));
-        } catch (error) { console.warn('Не удалось загрузить сохранённые ставки.', error); }
+        const STORAGE_KEY='roi-express-calculator-bets-v1';
+        let bets=[];
+        try { const savedBets=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); if(Array.isArray(savedBets))bets=savedBets.filter(b=>b&&Number.isFinite(b.stake)&&Number.isFinite(b.odds)&&Number.isFinite(b.payout)); } catch(error){console.warn('Не удалось загрузить сохранённые ставки.',error);}
 
-        function switchTab(name) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelector(`.tab[data-tab="${name}"]`).classList.add('active');
-            document.getElementById('tab-' + name).classList.add('active');
-        }
-        function formatMoney(n) { return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n); }
-        function formatPercent(n) { return (n>0?'+' :'') + n.toFixed(2)+'%'; }
-        function addBetFromValues(stake,odds,result) {
-            if (!Number.isFinite(stake)||stake<=0) { alert('Введите корректную сумму ставки'); return false; }
-            if (!Number.isFinite(odds)||odds<1.01) { alert('Введите корректный коэффициент'); return false; }
-            bets.push({id:Date.now()+Math.random(),stake,odds,result,payout:result==='win'?stake*odds:0}); render(); return true;
-        }
-        function addBet() {
-            const stake=parseFloat(document.getElementById('stake').value), odds=parseFloat(document.getElementById('odds').value), result=document.getElementById('result').value;
-            if (addBetFromValues(stake,odds,result)) { document.getElementById('stake').value=''; document.getElementById('odds').value=''; document.getElementById('result').value='win'; }
-        }
-        function addFromOcr() {
-            const stake=parseFloat(document.getElementById('ocrStake').value), odds=parseFloat(document.getElementById('ocrOdds').value), result=document.getElementById('ocrResultSelect').value;
-            if (addBetFromValues(stake,odds,result)) { document.getElementById('ocrResult').classList.remove('visible'); document.getElementById('ocrStatus').textContent='✓ Экспресс добавлен'; }
-        }
-        function removeBet(id) { bets=bets.filter(b=>b.id!==id); render(); }
-        function clearAll() { if (bets.length&&!confirm('Удалить все ставки?')) return; bets=[]; render(); }
-        function loadExample() { bets=[{id:1,stake:1000,odds:3.5,result:'win',payout:3500},{id:2,stake:1000,odds:2.8,result:'loss',payout:0}]; render(); }
+        function switchTab(name){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.querySelector(`.tab[data-tab="${name}"]`).classList.add('active');document.getElementById('tab-'+name).classList.add('active');}
+        function formatMoney(n){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n);}
+        function formatPercent(n){return (n>0?'+':'')+n.toFixed(2)+'%';}
+        function addBetFromValues(stake,odds,result){if(!Number.isFinite(stake)||stake<=0){alert('Введите корректную сумму ставки');return false;}if(!Number.isFinite(odds)||odds<1.01){alert('Введите корректный коэффициент');return false;}bets.push({id:Date.now()+Math.random(),stake,odds,result,payout:result==='win'?stake*odds:0});render();return true;}
+        function addBet(){const stake=parseFloat(document.getElementById('stake').value),odds=parseFloat(document.getElementById('odds').value),result=document.getElementById('result').value;if(addBetFromValues(stake,odds,result)){document.getElementById('stake').value='';document.getElementById('odds').value='';document.getElementById('result').value='win';}}
+        function addFromOcr(){const stake=parseFloat(document.getElementById('ocrStake').value),odds=parseFloat(document.getElementById('ocrOdds').value),result=document.getElementById('ocrResultSelect').value;if(addBetFromValues(stake,odds,result)){document.getElementById('ocrResult').classList.remove('visible');document.getElementById('ocrStatus').textContent='✓ Экспресс добавлен';}}
+        function removeBet(id){bets=bets.filter(b=>b.id!==id);render();}
+        function clearAll(){if(bets.length&&!confirm('Удалить все ставки?'))return;bets=[];render();}
+        function loadExample(){bets=[{id:1,stake:1000,odds:3.5,result:'win',payout:3500},{id:2,stake:1000,odds:2.8,result:'loss',payout:0}];render();}
 
-        function parseBettingText(text) {
+        function normalizeVoiceText(text){
+            return text
+                .replace(/\bодна тысяча\b/gi,'1000')
+                .replace(/\bдве тысячи\b/gi,'2000')
+                .replace(/\bтри тысячи\b/gi,'3000')
+                .replace(/\bчетыре тысячи\b/gi,'4000')
+                .replace(/\bпять тысяч\b/gi,'5000')
+                .replace(/\bшесть тысяч\b/gi,'6000')
+                .replace(/\bсемь тысяч\b/gi,'7000')
+                .replace(/\bвосемь тысяч\b/gi,'8000')
+                .replace(/\bдевять тысяч\b/gi,'9000')
+                .replace(/(?:сумма|ставка|ставку|размер|сумму)\s+(\d{1,3})[., ](\d{3})(?=\s*(?:руб|р\.?|$))/gi,'$1$2');
+        }
+
+        function parseBettingText(text){
+            text=normalizeVoiceText(text);
             const clean=text.replace(/\s+/g,' ').replace(/,/g,'.').toUpperCase();
             const numbers=(clean.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>Number.isFinite(n)&&n>0);
             let stake=null,odds=null,result='loss';
-            if (/ВЫИГР|ПОБЕД|ВЫПЛАТ|УСПЕХ|УСПЕШН/i.test(text)) result='win';
-            if (/ПРОИГР|НЕ ЗАШЕЛ|НЕ ЗАШЁЛ/i.test(text)) result='loss';
+            if(/ВЫИГР|ПОБЕД|ВЫПЛАТ|УСПЕХ|УСПЕШН/i.test(text))result='win';
+            if(/ПРОИГР|НЕ ЗАШЕЛ|НЕ ЗАШЁЛ/i.test(text))result='loss';
             const possibleOdds=numbers.filter(n=>n>=1.01&&n<=100&&(n%1!==0||n<10));
             const possibleStakes=numbers.filter(n=>n>=10&&n<=1000000&&n%1===0);
-            if (possibleOdds.length) odds=Math.max(...possibleOdds);
+            if(possibleOdds.length)odds=Math.max(...possibleOdds);
             const stakePatterns=[/(?:СУММА|СТАВКА|СТАВКУ|РАЗМЕР|СУММУ)[^\d]{0,15}(\d+(?:[.,]\d+)?)/i,/((?:\d+[.,])?\d+)[^\d]{0,10}(?:₽|РУБ|RUB|Р\b)/i];
-            for (const re of stakePatterns) { const m=text.match(re); if(m) { stake=parseFloat(m[1].replace(',','.')); break; } }
-            if (!stake&&possibleStakes.length) stake=Math.max(...possibleStakes);
-            if (stake&&!odds) { const payouts=numbers.filter(n=>n>stake*1.01); if(payouts.length) odds=Math.round((Math.max(...payouts)/stake)*100)/100; }
+            for(const re of stakePatterns){const m=text.match(re);if(m){stake=parseFloat(m[1].replace(',','.'));break;}}
+            if(!stake&&possibleStakes.length)stake=Math.max(...possibleStakes);
+            if(stake&&!odds){const payouts=numbers.filter(n=>n>stake*1.01);if(payouts.length)odds=Math.round((Math.max(...payouts)/stake)*100)/100;}
             return {stake,odds,result};
         }
 
-        function startVoiceInput() {
+        function startVoiceInput(){
             const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
             const status=document.getElementById('voiceStatus');
             const button=document.getElementById('voiceButton');
-            if (!Recognition) { status.textContent='Голосовой ввод не поддерживается этим браузером. Используйте Chrome или Edge.'; return; }
-
-            const recognition=new Recognition();
-            recognition.lang='ru-RU';
-            recognition.interimResults=false;
-            recognition.continuous=false;
-
-            recognition.onstart=()=>{ button.classList.add('listening'); status.textContent='Говорите: например, «ставка 1000 рублей, коэффициент 3.5, выиграл»'; };
-            recognition.onend=()=>{ button.classList.remove('listening'); };
-            recognition.onerror=(event)=>{
-                button.classList.remove('listening');
-                const messages={not_allowed:'Разрешите доступ к микрофону в браузере.',no_speech:'Речь не распознана. Повторите попытку.',audio_capture:'Микрофон не найден.'};
-                status.textContent=messages[event.error]||`Ошибка распознавания: ${event.error}`;
-            };
-            recognition.onresult=(event)=>{
-                const text=event.results[0][0].transcript;
-                const parsed=parseBettingText(text);
-                status.textContent='Распознано: '+text;
-
-                if (parsed.stake) document.getElementById('stake').value=parsed.stake;
-                if (parsed.odds) document.getElementById('odds').value=parsed.odds;
-                document.getElementById('result').value=parsed.result;
-            };
-
-            try { recognition.start(); } catch(error) { status.textContent='Не удалось запустить микрофон. Попробуйте ещё раз.'; }
+            if(!Recognition){status.textContent='Голосовой ввод не поддерживается этим браузером. Используйте Chrome или Edge.';return;}
+            const recognition=new Recognition();recognition.lang='ru-RU';recognition.interimResults=false;recognition.continuous=false;
+            recognition.onstart=()=>{button.classList.add('listening');status.textContent='Говорите: например, «ставка 1000 рублей, коэффициент 3.5, выиграл»';};
+            recognition.onend=()=>{button.classList.remove('listening');};
+            recognition.onerror=(event)=>{button.classList.remove('listening');const messages={not_allowed:'Разрешите доступ к микрофону в браузере.',no_speech:'Речь не распознана. Повторите попытку.',audio_capture:'Микрофон не найден.'};status.textContent=messages[event.error]||`Ошибка распознавания: ${event.error}`;};
+            recognition.onresult=(event)=>{const text=event.results[0][0].transcript;const normalized=normalizeVoiceText(text);const parsed=parseBettingText(normalized);status.textContent='Распознано: '+text;if(parsed.stake)document.getElementById('stake').value=parsed.stake;if(parsed.odds)document.getElementById('odds').value=parsed.odds;document.getElementById('result').value=parsed.result;};
+            try{recognition.start();}catch(error){status.textContent='Не удалось запустить микрофон. Попробуйте ещё раз.';}
         }
 
         const fileInput=document.getElementById('fileInput'),uploadZone=document.getElementById('uploadZone'),previewGrid=document.getElementById('previewGrid');
@@ -237,51 +216,11 @@
         ['dragleave','drop'].forEach(ev=>uploadZone.addEventListener(ev,e=>{e.preventDefault();uploadZone.classList.remove('dragover');}));
         uploadZone.addEventListener('drop',e=>{const files=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(files.length)processFiles(files);});
         fileInput.addEventListener('change',()=>{if(fileInput.files.length)processFiles([...fileInput.files]);fileInput.value='';});
-        async function processFiles(files) {
-            previewGrid.innerHTML=''; document.getElementById('ocrResult').classList.remove('visible');
-            document.getElementById('progressBar').classList.add('visible'); document.getElementById('progressFill').style.width='0%';
-            document.getElementById('ocrStatus').textContent='Загрузка и распознавание...'; let allText='';
-            for(let i=0;i<files.length;i++) {
-                const file=files[i],url=URL.createObjectURL(file),item=document.createElement('div');
-                item.className='preview-item'; item.innerHTML=`<img src="${url}" alt="Загруженный скриншот"><button class="remove" onclick="this.parentElement.remove(); URL.revokeObjectURL('${url}')" aria-label="Удалить скриншот">×</button><div class="status" id="status-${i}">Обработка...</div>`;
-                previewGrid.appendChild(item);
-                try {
-                    if(!window.Tesseract) throw new Error('Библиотека OCR не загружена. Проверьте подключение к интернету.');
-                    const result=await Tesseract.recognize(file,'rus+eng',{logger:m=>{if(m.status==='recognizing text')document.getElementById('progressFill').style.width=`${Math.round(((i+(m.progress||0))/files.length)*100)}%`;}});
-                    allText+=(allText?'\n\n---\n\n':'')+result.data.text;
-                    document.getElementById(`status-${i}`).textContent='Готово'; document.getElementById(`status-${i}`).style.color='#22c55e';
-                } catch(err) { console.error(err); document.getElementById(`status-${i}`).textContent='Ошибка'; document.getElementById(`status-${i}`).style.color='#ef4444'; }
-            }
-            document.getElementById('progressBar').classList.remove('visible'); document.getElementById('ocrStatus').textContent='Распознавание завершено. Проверьте данные ниже.';
-            document.getElementById('ocrRaw').textContent=allText||'(текст не распознан)';
-            const parsed=parseBettingText(allText); document.getElementById('ocrStake').value=parsed.stake||''; document.getElementById('ocrOdds').value=parsed.odds||''; document.getElementById('ocrResultSelect').value=parsed.result;
-            document.getElementById('ocrResult').classList.add('visible');
-        }
+        async function processFiles(files){previewGrid.innerHTML='';document.getElementById('ocrResult').classList.remove('visible');document.getElementById('progressBar').classList.add('visible');document.getElementById('progressFill').style.width='0%';document.getElementById('ocrStatus').textContent='Загрузка и распознавание...';let allText='';for(let i=0;i<files.length;i++){const file=files[i],url=URL.createObjectURL(file),item=document.createElement('div');item.className='preview-item';item.innerHTML=`<img src="${url}" alt="Загруженный скриншот"><button class="remove" onclick="this.parentElement.remove();URL.revokeObjectURL('${url}')" aria-label="Удалить скриншот">×</button><div class="status" id="status-${i}">Обработка...</div>`;previewGrid.appendChild(item);try{if(!window.Tesseract)throw new Error('Библиотека OCR не загружена. Проверьте подключение к интернету.');const result=await Tesseract.recognize(file,'rus+eng',{logger:m=>{if(m.status==='recognizing text')document.getElementById('progressFill').style.width=`${Math.round(((i+(m.progress||0))/files.length)*100)}%`;}});allText+=(allText?'\n\n---\n\n':'')+result.data.text;document.getElementById(`status-${i}`).textContent='Готово';document.getElementById(`status-${i}`).style.color='#22c55e';}catch(err){console.error(err);document.getElementById(`status-${i}`).textContent='Ошибка';document.getElementById(`status-${i}`).style.color='#ef4444';}}document.getElementById('progressBar').classList.remove('visible');document.getElementById('ocrStatus').textContent='Распознавание завершено. Проверьте данные ниже.';document.getElementById('ocrRaw').textContent=allText||'(текст не распознан)';const parsed=parseBettingText(allText);document.getElementById('ocrStake').value=parsed.stake||'';document.getElementById('ocrOdds').value=parsed.odds||'';document.getElementById('ocrResultSelect').value=parsed.result;document.getElementById('ocrResult').classList.add('visible');}
 
-        function render() {
-            try { localStorage.setItem(STORAGE_KEY,JSON.stringify(bets)); } catch(error) { console.warn('Не удалось сохранить ставки в браузере.',error); }
-            const container=document.getElementById('bets-container');
-            if(!bets.length) container.innerHTML='<div class="empty">Пока нет ставок. Добавьте экспрессы вручную, голосом или через фото.</div>';
-            else {
-                let html='<table class="bets-table"><thead><tr><th>#</th><th>Ставка</th><th>Коэф.</th><th>Результат</th><th>Выплата</th><th>Прибыль</th><th></th></tr></thead><tbody>';
-                bets.forEach((b,i)=>{const profit=b.payout-b.stake,profitClass=profit>0?'win':profit<0?'loss':'';html+=`<tr><td class="cell-num">${i+1}</td><td data-label="Ставка">${formatMoney(b.stake)}</td><td data-label="Коэф.">${b.odds.toFixed(2)}</td><td data-label="Результат" class="${b.result==='win'?'win':'loss'}">${b.result==='win'?'Выиграл':'Проиграл'}</td><td data-label="Выплата">${formatMoney(b.payout)}</td><td data-label="Прибыль" class="${profitClass}">${profit>=0?'+' :''}${formatMoney(profit)}</td><td class="cell-remove"><button class="btn-danger" onclick="removeBet(${JSON.stringify(b.id)})">Удалить</button></td></tr>`;});
-                container.innerHTML=html+'</tbody></table>';
-            }
-            const totalBets=bets.length,totalStake=bets.reduce((s,b)=>s+b.stake,0),totalPayout=bets.reduce((s,b)=>s+b.payout,0);
-            const netProfit=totalPayout-totalStake,roi=totalStake>0?netProfit/totalStake*100:0;
-            const hitRate=totalBets>0?bets.filter(b=>b.result==='win').length/totalBets*100:0;
-            document.getElementById('total-bets').textContent=totalBets; document.getElementById('total-stake').textContent=formatMoney(totalStake); document.getElementById('total-payout').textContent=formatMoney(totalPayout);
-            const profitEl=document.getElementById('net-profit'); profitEl.textContent=(netProfit>=0?'+' :'')+formatMoney(netProfit); profitEl.className='value '+(netProfit>0?'roi-positive':netProfit<0?'roi-negative':'roi-zero');
-            const roiEl=document.getElementById('roi'); roiEl.textContent=formatPercent(roi); roiEl.className='value '+(roi>0?'roi-positive':roi<0?'roi-negative':'roi-zero');
-            document.getElementById('hit-rate').textContent=hitRate.toFixed(1)+'%';
-            document.getElementById('formula').innerHTML=totalStake>0?`ROI = (${formatMoney(netProfit)} / ${formatMoney(totalStake)}) × 100% = <strong>${formatPercent(roi)}</strong>`:'ROI = (Чистая прибыль / Сумма всех ставок) × 100%';
-        }
-        document.getElementById('stake').addEventListener('keydown',e=>{if(e.key==='Enter')addBet();});
-        document.getElementById('odds').addEventListener('keydown',e=>{if(e.key==='Enter')addBet();});
-        render();
-        if('serviceWorker' in navigator&&location.protocol!== 'file:') {
-            window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.warn('Не удалось зарегистрировать service worker.',error)));
-        }
+        function render(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(bets));}catch(error){console.warn('Не удалось сохранить ставки в браузере.',error);}const container=document.getElementById('bets-container');if(!bets.length)container.innerHTML='<div class="empty">Пока нет ставок. Добавьте экспрессы вручную, голосом или через фото.</div>';else{let html='<table class="bets-table"><thead><tr><th>#</th><th>Ставка</th><th>Коэф.</th><th>Результат</th><th>Выплата</th><th>Прибыль</th><th></th></tr></thead><tbody>';bets.forEach((b,i)=>{const profit=b.payout-b.stake,profitClass=profit>0?'win':profit<0?'loss':'';html+=`<tr><td class="cell-num">${i+1}</td><td data-label="Ставка">${formatMoney(b.stake)}</td><td data-label="Коэф.">${b.odds.toFixed(2)}</td><td data-label="Результат" class="${b.result==='win'?'win':'loss'}">${b.result==='win'?'Выиграл':'Проиграл'}</td><td data-label="Выплата">${formatMoney(b.payout)}</td><td data-label="Прибыль" class="${profitClass}">${profit>=0?'+':''}${formatMoney(profit)}</td><td class="cell-remove"><button class="btn-danger" onclick="removeBet(${JSON.stringify(b.id)})">Удалить</button></td></tr>`;});container.innerHTML=html+'</tbody></table>';}const totalBets=bets.length,totalStake=bets.reduce((s,b)=>s+b.stake,0),totalPayout=bets.reduce((s,b)=>s+b.payout,0);const netProfit=totalPayout-totalStake,roi=totalStake>0?netProfit/totalStake*100:0;const hitRate=totalBets>0?bets.filter(b=>b.result==='win').length/totalBets*100:0;document.getElementById('total-bets').textContent=totalBets;document.getElementById('total-stake').textContent=formatMoney(totalStake);document.getElementById('total-payout').textContent=formatMoney(totalPayout);const profitEl=document.getElementById('net-profit');profitEl.textContent=(netProfit>=0?'+':'')+formatMoney(netProfit);profitEl.className='value '+(netProfit>0?'roi-positive':netProfit<0?'roi-negative':'roi-zero');const roiEl=document.getElementById('roi');roiEl.textContent=formatPercent(roi);roiEl.className='value '+(roi>0?'roi-positive':roi<0?'roi-negative':'roi-zero');document.getElementById('hit-rate').textContent=hitRate.toFixed(1)+'%';document.getElementById('formula').innerHTML=totalStake>0?`ROI = (${formatMoney(netProfit)} / ${formatMoney(totalStake)}) × 100% = <strong>${formatPercent(roi)}</strong>`:'ROI = (Чистая прибыль / Сумма всех ставок) × 100%';}
+        document.getElementById('stake').addEventListener('keydown',e=>{if(e.key==='Enter')addBet();});document.getElementById('odds').addEventListener('keydown',e=>{if(e.key==='Enter')addBet();});render();
+        if('serviceWorker' in navigator&&location.protocol!== 'file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.warn('Не удалось зарегистрировать service worker.',error)));}
     </script>
 </body>
 </html>
