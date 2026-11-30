@@ -1,8 +1,10 @@
-const CACHE_NAME = 'roi-express-pwa-v2';
+const CACHE_NAME = 'roi-express-pwa-v3';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg'];
 const MAX_EXTRA_CACHE_ENTRIES = 30;
 const APP_SHELL_URLS = new Set(APP_SHELL.map(path => new URL(path, self.registration.scope).href));
 const CACHEABLE_EXTENSIONS = ['.html', '.css', '.js', '.svg', '.webmanifest', '.png', '.jpg', '.jpeg', '.webp', '.ico'];
+const INDEX_URL = new URL('./index.html', self.registration.scope).href;
+const HOME_URL = new URL('./', self.registration.scope).href;
 
 async function trimExtraCacheEntries() {
   const cache = await caches.open(CACHE_NAME);
@@ -39,8 +41,27 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
+  const url = new URL(request.url);
 
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // Always try the network first for pages, so GitHub Pages updates are not hidden by a stale cached index.html.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(INDEX_URL, copy)));
+        }
+        return response;
+      }).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(INDEX_URL)) || (await cache.match(HOME_URL)) ||
+          new Response('Offline', { status: 503, statusText: 'Offline' });
+      })
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then(cached => {
@@ -56,14 +77,8 @@ self.addEventListener('fetch', event => {
             })
           );
         }
-
         return response;
-      }).catch(() => {
-        if (request.mode === 'navigate') {
-          return caches.match(new URL('./index.html', self.registration.scope).href);
-        }
-        return new Response('', { status: 503, statusText: 'Offline' });
-      });
+      }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });
