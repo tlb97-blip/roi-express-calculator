@@ -4,58 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Калькулятор ROI экспрессов</title>
-  <style>
-    html, body { width: 100%; height: 100%; margin: 0; }
-    body { overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
-    #calculator-frame {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #fff;
-    }
-    #backgammon-online-link {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 2147483647;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: #e7bb63;
-      color: #30210d;
-      font: 800 16px system-ui, -apple-system, sans-serif;
-      text-decoration: none;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
-    }
-    #backgammon-online-link:active { transform: translateY(2px); }
-    #load-status {
-      position: fixed;
-      left: 50%;
-      top: 16px;
-      z-index: 100;
-      transform: translateX(-50%);
-      margin: 0;
-      padding: 8px 14px;
-      border-radius: 9px;
-      background: #18313a;
-      color: #fff;
-    }
-  </style>
 </head>
 <body>
-  <p id="load-status">Загрузка калькулятора…</p>
-  <iframe id="calculator-frame" title="Калькулятор ROI экспрессов" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups"></iframe>
-  <a id="backgammon-online-link" href="./backgammon-online.html" aria-label="Открыть нарды по сети">🎲 Нарды по сети</a>
-
+  <p id="status">Загрузка калькулятора…</p>
   <script>
-    const frame = document.getElementById('calculator-frame');
-    const status = document.getElementById('load-status');
-
     fetch('https://raw.githubusercontent.com/tlb97-blip/roi-express-calculator/6073535681d59a70e3a99cbd43c898ca66727f43/index.html')
       .then(response => {
         if (!response.ok) throw new Error('Не удалось загрузить калькулятор');
@@ -63,12 +15,12 @@
       })
       .then(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
-        doc.querySelectorAll('a[href="bankroll.html"]').forEach(link => link.remove());
-        frame.srcdoc = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
-        status.remove();
+        document.open();
+        document.write('<!DOCTYPE html>\n' + doc.documentElement.outerHTML);
+        document.close();
       })
       .catch(() => {
-        status.textContent = 'Не удалось загрузить калькулятор. Обновите страницу.';
+        document.getElementById('status').textContent = 'Не удалось загрузить калькулятор. Обновите страницу позднее.';
       });
   </script>
 </body>
