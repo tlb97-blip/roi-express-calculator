@@ -17,6 +17,37 @@
       .then(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
         doc.querySelectorAll('a[href="bankroll.html"]').forEach(link => link.remove());
+
+        const style = doc.createElement('style');
+        style.textContent = `
+          #backgammon-online-link {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 2147483647;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 999px;
+            background: #e7bb63;
+            color: #30210d;
+            font: 800 16px system-ui, -apple-system, sans-serif;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+          }
+        `;
+        doc.head.appendChild(style);
+
+        const link = doc.createElement('a');
+        link.id = 'backgammon-online-link';
+        link.href = './backgammon-online.html';
+        link.textContent = '🎲 Нарды по сети';
+        link.setAttribute('aria-label', 'Открыть нарды по сети');
+        doc.body.appendChild(link);
+
         document.open();
         document.write('<!DOCTYPE html>\n' + doc.documentElement.outerHTML);
         document.close();
