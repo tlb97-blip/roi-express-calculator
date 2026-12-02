@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Практические ориентиры по управлению банкроллом при ставках с высокими коэффициентами. Информация не гарантирует прибыль.">
+  <title>Банкролл и высокие коэффициенты</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --green: #22c55e;
+      --yellow: #eab308;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    nav a {
+      display: inline-block;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    nav a:hover, nav a[aria-current="page"] { border-color: var(--accent); color: var(--accent); }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+      line-height: 1.2;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    p { margin: 0 0 14px; }
+    .subtitle { margin-bottom: 24px; color: var(--muted); }
+    .card {
+      margin-bottom: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--accent); font-weight: 600; }
+    .steps { padding-left: 1.4rem; }
+    .steps li { padding-left: 4px; margin-bottom: 8px; }
+    .callout {
+      padding: 14px 16px;
+      border-left: 4px solid var(--yellow);
+      border-radius: 6px;
+      background: #0f172a;
+    }
+    .example { color: var(--green); font-weight: 600; }
+    .muted, footer { color: var(--muted); }
+    footer { padding: 4px 2px 18px; font-size: .9rem; }
+    @media (max-width: 600px) {
+      body { padding: 14px; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav aria-label="Основная навигация">
+      <a href="./">Калькулятор ROI</a>
+      <a href="./bankroll.html" aria-current="page">Банкролл и стратегия</a>
+    </nav>
+
+    <header>
+      <h1>Банкролл для ставок с высокими коэффициентами</h1>
+      <p class="subtitle">При редких крупных выигрышах важно заранее ограничить размер ставок и быть готовым к длинным сериям проигрышей.</p>
+    </header>
+
+    <section class="card" aria-labelledby="guidance-title">
+      <h2 id="guidance-title">Ориентиры по управлению банкроллом</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Параметр</th><th>Ориентир</th><th>Зачем учитывать</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Размер ставки (флэт)</td>
+              <td>0,5%–1% от текущего банка</td>
+              <td>Меньшая доля ставки снижает скорость просадки, но не исключает потери банка.</td>
+            </tr>
+            <tr>
+              <td>Коэффициент</td>
+              <td>От 3.00; для примеров — 3.00–7.00</td>
+              <td>Высокий коэффициент означает более редкие выигрыши и большую дисперсию. Сам по себе он не делает ставку выгодной.</td>
+            </tr>
+            <tr>
+              <td>Формат</td>
+              <td>Ординары или короткие экспрессы из 2–3 событий</td>
+              <td>В экспрессе перемножаются коэффициенты и риски исходов; длинные экспрессы особенно волатильны.</td>
+            </tr>
+            <tr>
+              <td>Лимит просадки</td>
+              <td>Заранее определённый лимит, например 15%–20% за выбранный период</td>
+              <td>Это личное ограничение, а не универсальная рекомендация. При достижении лимита остановитесь и пересмотрите план; не пытайтесь отыграться.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:14px">Флэт — одинаковая доля банка на ставку. Если считать её от текущего банка, сумма ставки будет уменьшаться вместе с банком.</p>
+    </section>
+
+    <section class="card" aria-labelledby="example-title">
+      <h2 id="example-title">Пример расчёта</h2>
+      <p>Пусть стартовый банк — 30&nbsp;000&nbsp;₽, размер каждой ставки фиксирован на уровне 1% от стартового банка (300&nbsp;₽), а коэффициент — 4.00:</p>
+      <ol class="steps">
+        <li>Семь проигрышей подряд: потеря составит 7 × 300 = 2&nbsp;100&nbsp;₽, или 7% от стартового банка. Останется 27&nbsp;900&nbsp;₽.</li>
+        <li>Выигрыш на восьмой ставке: возврат — 300 × 4.00 = 1&nbsp;200&nbsp;₽, чистый результат этой ставки — +900&nbsp;₽.</li>
+        <li>На дистанции в 10 ставок при трёх выигрышах и семи проигрышах: возврат — 3 × 1&nbsp;200 = 3&nbsp;600&nbsp;₽, сумма ставок — 3&nbsp;000&nbsp;₽, результат — +600&nbsp;₽ до учёта возможных комиссий и других условий.</li>
+      </ol>
+      <p class="callout"><strong>Важно:</strong> коэффициент 4.00 даёт точку безубыточности 25% при идеализированном расчёте без маржи и дополнительных условий. Для положительного ожидания фактическая вероятность выигрыша должна быть выше этой точки. Проходимость и будущую прибыль гарантировать нельзя.</p>
+    </section>
+
+    <section class="card" aria-labelledby="risk-title">
+      <h2 id="risk-title">Риск длинных серий</h2>
+      <p>Даже при небольшой ставке серия проигрышей возможна. Например, при фиксированной ставке 1% от первоначального банка 20 проигрышей подряд означают потерю 20% этого банка. Если же каждый раз ставить 1% от текущего остатка, просадка после 20 проигрышей будет около 18,2%.</p>
+      <p>Не используйте деньги, необходимые для повседневных расходов, не увеличивайте ставку после проигрыша и установите заранее лимит времени и суммы. Если азартные игры начинают мешать жизни или контролю над расходами, прекратите игру и обратитесь за помощью.</p>
+    </section>
+
+    <footer>Материал носит информационный характер, не является финансовой рекомендацией и не гарантирует доход.</footer>
+  </main>
+</body>
+</html>
